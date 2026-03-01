@@ -1,0 +1,183 @@
+{
+  "name": "AI-IoT-LINE-Feed",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "100926dc-619c-4d4a-8a64-7987056c3f00",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        464
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "SOyoRZ5klOVmj4CR",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "id": "c76f7fb3-8ba8-4cde-bde1-caac12e6aa20",
+      "name": "Schedule Trigger1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hackaday.com/blog/feed/",
+        "options": {}
+      },
+      "id": "ee374b3b-22e6-4212-89cf-2cf123945857",
+      "name": "RSS Read1",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "186a0b73-ca9b-48c2-af6f-a45c1aa2fdb6",
+      "name": "Limit1",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "=คุณเป็นผู้เชี่ยวชาญด้านการอ่านข่าว ช่วยอ่านข่าวทั้งหมดนี้แล้วสรุปสั้นๆ เป็นภาษาไทย โดยแสดงเป็นข้อมูลดังนี้\n{{ $json.title }}{{ $json.content }}",
+        "text": "",
+        "options": {}
+      },
+      "id": "a6be58e1-f738-4442-9c0f-9514642abee4",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        1264,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 4LwNGAUbfPT3qRYVSqrtgRsGZDNre+m/tsV5x8r4IWylnQWZNfAO8R95WaIrKxAQ00OmkxHbxUQtP/PVQ+xoX0TLPYDnU8tPaUjSVK6jlOD7peU4svOKzdiKvsslLepZHP49mQMBprzFZ3qVv78d/QdB04t89/1O/w1cDnyilFU="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"Uceeadf00c728284c9971a6d3f4639bc3\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"{{ $json.text }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "36426e73-ebc9-40c6-8e3f-36860cec07db",
+      "name": "Send to LINE1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1536,
+        240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send to LINE1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "17980e74-a6d3-4dbd-8cdf-56e7853a3237",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74c738fbd555eea22f16441902e2665f2705ab236e7e518f68b8270b2fa0ca46"
+  },
+  "id": "1pdRPVZlBmsZ5TnL",
+  "tags": []
+}
